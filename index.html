@@ -17,7 +17,7 @@
 <div class="field"><label>Shift</label><select id="sdShift"><option>Day</option><option>Night</option><option>Morning</option><option>Evening</option><option>Other</option></select></div>
 <div class="field"><label>Start Time</label><input id="sdStart" type="time"></div>
 <div class="field"><label>Site / Location</label><input id="sdSite" placeholder="Site / assigned area"></div>
-<div class="field full"><label>Duty Post</label><input id="sdPost" placeholder="Control room / CCTV / Security systems"></div></div>
+<div class="field full"><label>Duty Post</label><input id="sdPost" placeholder="Control room / CCTV / Security systems"></div><div class="field"><label>Operator Name</label><input id="sdOperator" placeholder="Full name"></div><div class="field"><label>Operator ERP / Employee ID</label><input id="sdOperatorId" placeholder="ERP / Employee ID"></div><div class="field"><label>Taken Over From</label><input id="sdTakenOver" placeholder="Previous operator name"></div><div class="field"><label>Taken Over From — ERP / Employee ID</label><input id="sdTakenOverId" placeholder="ERP / Employee ID"></div></div>
 <div class="actions"><button class="primary" id="startShiftBtn">▶ Start Duty</button></div></div>
 <div id="activeShiftPanel" class="hidden">
 <div class="shift-card"><div class="status-pill">SHIFT IN PROGRESS</div><h3 id="activeShiftTitle"></h3><p class="muted" id="activeShiftMeta"></p>
@@ -28,7 +28,7 @@
 <div class="actions"><button class="primary" id="addUpdateBtn">＋ Add Activity Update</button></div>
 </div>
 <h3>Activity Timeline</h3><div id="shiftTimeline" class="timeline"></div>
-<div class="shift-card"><h3>End Duty & Handover</h3><div class="field"><label>Handover / Pending Items</label><textarea id="sdHandover" placeholder="Pending issues, system status and handover notes..."></textarea></div><div class="field" style="margin-top:10px"><label>End Time</label><input id="sdEnd" type="time"></div><div class="actions"><button class="primary" id="endShiftBtn">■ End Duty & Save Shift</button></div></div>
+<div class="shift-card"><h3>End Duty & Handover</h3><div class="field"><label>Handover / Pending Items</label><textarea id="sdHandover" placeholder="Pending issues, system status and handover notes..."></textarea></div><div class="field" style="margin-top:10px"><label>End Time</label><input id="sdEnd" type="time"></div><div class="fields" style="margin-top:10px"><div class="field"><label>Handover To</label><input id="sdHandoverTo" placeholder="Next operator name"></div><div class="field"><label>Handover To — ERP / Employee ID</label><input id="sdHandoverToId" placeholder="ERP / Employee ID"></div></div><div class="actions"><button class="primary" id="endShiftBtn">■ End Duty & Save Shift</button></div></div>
 </div>
 <div class="section"><h3>Completed Shifts</h3><div id="completedShifts"></div></div>
 </section>
@@ -103,13 +103,13 @@ function renderShiftDesk(){
   $('shiftTimeline').innerHTML=activeShift.updates.length?activeShift.updates.map((u,i)=>'<article class="entry"><strong>'+shiftEsc(u.time)+' · Update '+(i+1)+'</strong>'+[['Activity',u.activity],['CCTV / VMS',u.cctv],['Systems',u.systems],['Alarm / Incident / Action',u.incident]].filter(a=>a[1]).map(a=>'<p><b>'+a[0]+':</b><br>'+shiftEsc(a[1])+'</p>').join('')+'</article>').join(''):'<div class="empty">No activity updates yet. Add your first update.</div>';
  }
  const done=shifts.filter(x=>x.status==='completed').sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));
- $('completedShifts').innerHTML=done.length?done.map(x=>'<article class="entry"><strong>'+dateNice(x.date)+' · '+shiftEsc(x.shift)+' Shift</strong><small>'+shiftEsc(x.start)+' – '+shiftEsc(x.end)+' · '+x.updates.length+' updates · '+shiftEsc(x.site)+'</small><div class="actions no-print"><button onclick="printShift(\''+x.id+'\')">PDF Report</button></div></article>').join(''):'<div class="empty">No completed shifts yet.</div>';
+ $('completedShifts').innerHTML=done.length?done.map(x=>'<article class="entry"><strong>'+dateNice(x.date)+' · '+shiftEsc(x.shift)+' Shift</strong><small>'+shiftEsc(x.start)+' – '+shiftEsc(x.end)+' · '+x.updates.length+' updates · '+shiftEsc(x.site)+' · Operator: '+shiftEsc(x.operator||'—')+'</small><div class="actions no-print"><button onclick="printShift(\''+x.id+'\')">PDF Report</button></div></article>').join(''):'<div class="empty">No completed shifts yet.</div>';
 }
 $('sdDate').value=today();
 $('startShiftBtn').onclick=()=>{
  if(activeShift){alert('A duty shift is already active. End it before starting another.');return}
  const date=$('sdDate').value||today(),start=$('sdStart').value||timeNow();
- activeShift={id:'shift-'+Date.now(),date,shift:$('sdShift').value,start,site:$('sdSite').value.trim(),post:$('sdPost').value.trim(),status:'active',updates:[],end:'',handover:'',created:new Date().toISOString()};
+ activeShift={id:'shift-'+Date.now(),date,shift:$('sdShift').value,start,site:$('sdSite').value.trim(),post:$('sdPost').value.trim(),operator:$('sdOperator').value.trim(),operatorId:$('sdOperatorId').value.trim(),takenOverFrom:$('sdTakenOver').value.trim(),takenOverFromId:$('sdTakenOverId').value.trim(),status:'active',updates:[],end:'',handover:'',handoverTo:'',handoverToId:'',created:new Date().toISOString()};
  shifts.push(activeShift);saveShifts();
 };
 $('addUpdateBtn').onclick=()=>{
@@ -121,11 +121,11 @@ $('addUpdateBtn').onclick=()=>{
 $('endShiftBtn').onclick=()=>{
  if(!activeShift)return;
  if(!confirm('End this duty shift and save the consolidated report?'))return;
- activeShift.end=$('sdEnd').value||timeNow();activeShift.handover=$('sdHandover').value.trim();activeShift.status='completed';activeShift.completedAt=new Date().toISOString();activeShift=null;$('sdHandover').value='';$('sdEnd').value='';saveShifts();alert('Duty shift completed. You can now generate its single PDF report.');
+ activeShift.end=$('sdEnd').value||timeNow();activeShift.handover=$('sdHandover').value.trim();activeShift.handoverTo=$('sdHandoverTo').value.trim();activeShift.handoverToId=$('sdHandoverToId').value.trim();activeShift.status='completed';activeShift.completedAt=new Date().toISOString();activeShift=null;$('sdHandover').value='';$('sdEnd').value='';$('sdHandoverTo').value='';$('sdHandoverToId').value='';saveShifts();alert('Duty shift completed. You can now generate its single PDF report.');
 };
 window.printShift=id=>{
  const x=shifts.find(s=>s.id===id);if(!x)return;
- const html='<div class="print-title"><h1>Security Systems Operator — Duty Shift Report</h1><h2>'+shiftEsc(dateNice(x.date))+'</h2><p>Shift: '+shiftEsc(x.shift)+' · Time: '+shiftEsc(x.start)+' – '+shiftEsc(x.end)+'</p><p>Site: '+shiftEsc(x.site)+' · Duty Post: '+shiftEsc(x.post)+'</p><p>Prepared: '+shiftEsc(new Date().toLocaleString())+'</p></div><h3>Activity Timeline ('+x.updates.length+' updates)</h3>'+x.updates.map((u,i)=>'<article class="entry"><h3>'+(i+1)+'. '+shiftEsc(u.time)+'</h3>'+[['Activity',u.activity],['CCTV / VMS',u.cctv],['Security Systems Status',u.systems],['Alarm / Incident / Action',u.incident]].filter(a=>a[1]).map(a=>'<p><b>'+a[0]+':</b><br>'+shiftEsc(a[1])+'</p>').join('')+'</article>').join('')+'<h3>Shift Handover / Pending Items</h3><p>'+shiftEsc(x.handover||'—')+'</p>';
+ const html='<div class="print-title"><h1>Security Systems Operator — Duty Shift Report</h1><h2>'+shiftEsc(dateNice(x.date))+'</h2><p>Shift: '+shiftEsc(x.shift)+' · Time: '+shiftEsc(x.start)+' – '+shiftEsc(x.end)+'</p><p>Site: '+shiftEsc(x.site)+' · Duty Post: '+shiftEsc(x.post)+'</p><p>Operator: '+shiftEsc(x.operator||'—')+' · ERP / Employee ID: '+shiftEsc(x.operatorId||'—')+'</p><p>Taken Over From: '+shiftEsc(x.takenOverFrom||'—')+' · ERP / Employee ID: '+shiftEsc(x.takenOverFromId||'—')+'</p><p>Prepared: '+shiftEsc(new Date().toLocaleString())+'</p></div><h3>Activity Timeline ('+x.updates.length+' updates)</h3>'+x.updates.map((u,i)=>'<article class="entry"><h3>'+(i+1)+'. '+shiftEsc(u.time)+'</h3>'+[['Activity',u.activity],['CCTV / VMS',u.cctv],['Security Systems Status',u.systems],['Alarm / Incident / Action',u.incident]].filter(a=>a[1]).map(a=>'<p><b>'+a[0]+':</b><br>'+shiftEsc(a[1])+'</p>').join('')+'</article>').join('')+'<h3>Shift Handover / Pending Items</h3><p>'+shiftEsc(x.handover||'—')+'</p><p><b>Handover To:</b> '+shiftEsc(x.handoverTo||'—')+' · <b>ERP / Employee ID:</b> '+shiftEsc(x.handoverToId||'—')+'</p>';
  showTab('reports');$('reportView').innerHTML=html;document.title='Duty-Shift-'+x.date;window.print();setTimeout(()=>$('reportView').innerHTML='',1000);setTimeout(()=>document.title='Daily Duty Log',1200);
 };
 
