@@ -1,0 +1,9 @@
+{
+  "name": "Daily Duty Log",
+  "short_name": "Duty Log",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1424",
+  "theme_color": "#101c32",
+  "description": "Private offline-first daily duty log"
+}
