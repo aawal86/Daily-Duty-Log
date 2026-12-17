@@ -1,4 +1,4 @@
-const CACHE='daily-duty-log-v9';
+const CACHE='daily-duty-log-v10';
 const FILES=['./','./index.html','./manifest.json','./icon-192.svg','./icon-512.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await Promise.allSettled(FILES.map(file=>cache.add(file)));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('daily-duty-log-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
