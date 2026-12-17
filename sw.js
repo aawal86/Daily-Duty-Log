@@ -1,5 +1,5 @@
-const CACHE='daily-duty-log-v5';
-const FILES=['./','./index.html','./manifest.json'];
+const CACHE='daily-duty-log-v6';
+const FILES=['./','./index.html','./manifest.json','./icon-192.svg','./icon-512.svg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await Promise.allSettled(FILES.map(file=>cache.add(file)));await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('daily-duty-log-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;event.respondWith((async()=>{const isPage=event.request.mode==='navigate'||url.pathname.endsWith('.html')||url.pathname.endsWith('/');try{const response=await fetch(event.request);if(response&&response.ok){const cache=await caches.open(CACHE);cache.put(event.request,response.clone()).catch(()=>{});}return response}catch(error){const cached=await caches.match(event.request);if(cached)return cached;if(isPage)return (await caches.match('./index.html'))||Response.error();return Response.error()}})())});
