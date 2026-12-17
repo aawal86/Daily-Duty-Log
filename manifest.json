@@ -1,11 +1,11 @@
 {
-  "name": "Daily Duty Log",
-  "short_name": "Duty Log",
+  "name": "Logbook",
+  "short_name": "Logbook",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b1424",
   "theme_color": "#101c32",
-  "description": "Private offline-first daily duty log",
+  "description": "Logbook — Security Systems Operator duty and activity records",
   "icons": [
     {
       "src": "./icon-192.svg",
