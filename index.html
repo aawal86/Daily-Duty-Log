@@ -126,5 +126,6 @@ window.printShift=id=>{
  const html='<div class="print-title"><h1>Security Systems Operator — Duty Shift Report</h1><h2>'+shiftEsc(dateNice(x.date))+'</h2><p>Shift: '+shiftEsc(x.shift)+' · Time: '+shiftEsc(x.start)+' – '+shiftEsc(x.end)+'</p><p>Site: '+shiftEsc(x.site)+' · Duty Post: '+shiftEsc(x.post)+'</p><p>Prepared: '+shiftEsc(new Date().toLocaleString())+'</p></div><h3>Activity Timeline ('+x.updates.length+' updates)</h3>'+x.updates.map((u,i)=>'<article class="entry"><h3>'+(i+1)+'. '+shiftEsc(u.time)+'</h3>'+[['Activity',u.activity],['CCTV / VMS',u.cctv],['Security Systems Status',u.systems],['Alarm / Incident / Action',u.incident]].filter(a=>a[1]).map(a=>'<p><b>'+a[0]+':</b><br>'+shiftEsc(a[1])+'</p>').join('')+'</article>').join('')+'<h3>Shift Handover / Pending Items</h3><p>'+shiftEsc(x.handover||'—')+'</p>';
  showTab('reports');$('reportView').innerHTML=html;document.title='Duty-Shift-'+x.date;window.print();setTimeout(()=>$('reportView').innerHTML='',1000);setTimeout(()=>document.title='Daily Duty Log',1200);
 };
-\nresetForm();render();renderShiftDesk();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+resetForm();render();renderShiftDesk();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
